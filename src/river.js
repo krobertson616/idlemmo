@@ -10,7 +10,7 @@ const bump = (t, start, end) => Math.sin(pi * clamp((t - start) / (end - start))
 
 // A fixed isometric world shared by the quest, replay and patrols.
 export function createLanding({
-  T,
+  T, illustrate, fir,
   group,
   cyl,
   box,
@@ -51,21 +51,7 @@ export function createLanding({
   const pick = (a) => a[Math.floor(rand() * a.length)];
 
   function pine(x, y, z, h) {
-    const p = group(g, x, y, z);
-    p.scale.setScalar(h);
-    cyl(p, wood, 0, 0.5, 0, 0.035, 0.075, 1, 6);
-    for (let i = 0; i < 3; i++)
-      cyl(
-        p,
-        ['#164044', '#1b5953', '#34715b'][i],
-        0,
-        0.61 + i * 0.26,
-        0,
-        0.01,
-        0.39 - 0.078 * i,
-        0.74,
-        7,
-      );
+    fir(g,x,y,z,h,pi/4);
   }
   // Both the paving and the actors use this one measured route.
   const path = new T.CatmullRomCurve3([
@@ -75,7 +61,7 @@ export function createLanding({
   function shore(left,right,back,front) {
     const x=(left+right)/2, z=(back+front)/2;
     box(g,'#8c6451',x,-.52,z,right-left,.84,front-back);
-    box(g,'#87ad52',x,-.088,z,right-left,.15,front-back);
+    box(g,'#b2d867',x,-.088,z,right-left,.15,front-back);
     for(let i=0;i<right-left;i++)
       gem(g,'#698c44',left+rand()*(right-left),-.22,front,.54,.21,.43);
   }
@@ -83,7 +69,7 @@ export function createLanding({
   shore(-8.3,-2.53,-40,14);
   shore(-2.53,38,-40,-9.7);
   shore(-2.53,38,7,30);
-  box(g,'#2194ac',0,-.48,0,120,.22,120);
+  box(g,'#37bbc3',0,-.48,0,120,.22,120);
   for(let i=0;i<620;i++)
     box(g,pick(['#a4e3ce','#59c6c7','#46b5bf']),rand()*32-15,-.36,rand()*31-19,.12+rand()*.85,.01,.052);
   const samples=path.getSpacedPoints(148);
@@ -92,7 +78,7 @@ export function createLanding({
     const a=samples[i],b=samples[i+1];
     if(a.x>-2.54||Math.abs(a.x+10)<1.82)continue;
     const yaw=Math.atan2(b.x-a.x,b.z-a.z);
-    box(g,'#dea968',a.x,-.021,a.z,1.58,.05,.41,0,yaw);
+    box(g,'#ffce83',a.x,-.021,a.z,1.58,.05,.41,0,yaw);
     for(const d of [-1,1]){
       const offset=.83+rand()*.21;
       const x=a.x+Math.cos(yaw)*d*offset,z=a.z-Math.sin(yaw)*d*offset;
@@ -119,14 +105,14 @@ export function createLanding({
     const cottage = group(g, x, 0, z);
     cottage.rotation.y = rand() * 0.5 - 0.25;
     cottage.scale.setScalar(scale);
-    box(cottage, ['#ca8a63', '#a97150', '#d79666'][i % 3], 0, 0.75, 0, 2.34, 1.5, 1.6);
+    box(cottage, ['#ffd798', '#ffdca9', '#ffbc79'][i % 3], 0, 0.625, 0, 2.34, 1.25, 1.6);
     box(cottage, wood, 0, 0.53, 0.827, 0.394, 1.07, 0.083);
-    box(cottage, wood, 0, 1.375, 0.824, 2.47, 0.112, 0.091);
+    box(cottage, wood, 0, 1.205, 0.824, 2.32, 0.112, 0.091);
     for (const d of [-1, 1]) box(cottage, wood, d * 1.08, 0.688, 0.866, 0.114, 1.4, 0.125);
     box(cottage, amber, 0, 1.133, 0.899, 0.112, 0.129, 0.07);
     cyl(
       cottage,
-      ['#9e423a', '#594b66', '#a9452b'][i % 3],
+      ['#e25346', '#587cb0', '#e56a34'][i % 3],
       0,
       1.96,
       0,
@@ -137,6 +123,15 @@ export function createLanding({
       0,
       pi / 4,
     );
+    // Folded courses of shingles and a gold ridge cap.
+    for(let row=0;row<4;row++){
+      const r=1.504-row*.34;
+      cyl(cottage,['#ff8f63','#87bcd1','#ffb34e'][i%3],0,1.64+row*.27,0,r-.075,r,.056,4,0,pi/4);
+    }
+    gem(cottage,gold,0,2.74,0,.115,.17,.115);
+    box(cottage, wood, 1.17, .75, 0, .106, .68, .7);
+    for(const d of [-1,1])
+      box(cottage,amber,1.23,.75,d*.147,.04,.49,.217);
     box(cottage, wood, 0.62, 2.22, 0, 0.29, 1.08, 0.36);
     for (const d of [-1, 1]) {
       box(cottage, wood, d * 0.53, 0.77, 0.806, 0.59, 0.68, 0.09);
@@ -447,7 +442,7 @@ export function createLanding({
       m.position.z = i % 3 ? -2.1 - ((i * 0.421) % 6) : 1.7 + (i % 9) * 0.32;
       m.scale.x = 1.17 + Math.sin(i + t * 1.84);
     });
-    renderer.render(scene, camera);
+    illustrate(scene, camera);
   }
   return { render };
 }

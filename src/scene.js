@@ -1,4 +1,4 @@
-// Wickbank is built from faceted primitives. Bake the scenery to reduce draw calls.
+import { pigment, fir, makeIllustrator } from './storybook.js';
 import * as T from 'three';
 import { createLanding } from './river.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -7,7 +7,7 @@ const materials = new Map();
 function paint(c) {
   if (c.isMaterial) return c;
   if (!materials.has(c))
-    materials.set(c, new T.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.88 }));
+    materials.set(c, pigment({color:c}));
   return materials.get(c);
 }
 function group(parent, x = 0, y = 0, z = 0) {
@@ -31,7 +31,7 @@ function cyl(p, c, x, y, z, top, base, h, n = 10, ...rot) {
   return shape(p, new T.CylinderGeometry(top, base, h, n), c, x, y, z, ...rot);
 }
 function gem(p, c, x, y, z, w, h, l, detail = 0, ...rot) {
-  const m = shape(p, new T.DodecahedronGeometry(1, detail), c, x, y, z, ...rot);
+  const m = shape(p, new T.SphereGeometry(1, 8 + 7 * detail, 5 + 5 * detail), c, x, y, z, ...rot);
   m.scale.set(w, h, l);
   return m;
 }
@@ -71,7 +71,7 @@ function bake(g) {
   shape(
     g,
     mergeGeometries(geos),
-    new T.MeshStandardMaterial({ vertexColors: true, flatShading: true }),
+    pigment({vertexColors:true}),
     0,
     0,
     0,
@@ -126,24 +126,9 @@ function landscape(scene) {
   const pick = (a) => a[Math.floor(rand() * a.length)];
   const g = group(scene);
   function pine(x, y, z, s) {
-    const p = group(g, x, y, z);
-    p.scale.setScalar(s);
-    cyl(p, wood, 0, 0.9, 0, 0.06, 0.12, 1.8, 7);
-    for (let i = 0; i < 4; i++)
-      cyl(
-        p,
-        ['#16473c', '#18614a', '#277755', '#41915a'][i],
-        0,
-        1 + i * 0.44,
-        0,
-        0.02,
-        0.79 - 0.113 * i,
-        1.23,
-        8,
-        0,
-        i * 2,
-        rand() * 0.08,
-      );
+    fir(g,x,y,z,s*2.1,0);
+    // Keep the rest of the seeded village in its original positions.
+    for (let i = 0; i < 4; i++) rand();
   }
   function oak(x, y, z, s) {
     const p = group(g, x, y, z);
@@ -413,8 +398,8 @@ function adventurer(world, { kind, cloak, face }, rigged = false) {
     rod(head, skin, [d * 0.44, -0.043, -0.005], [d * 0.736, 0.158, -0.07], 0.145, 0.015);
     gem(head, brass, d * 0.551, -0.079, 0, 0.044, 0.069, 0.048);
     gem(head, hair, d * 0.452, 0.03, 0.121, 0.112, 0.254, 0.208, 1, 0.07, 0, d * 0.1);
-    gem(head, dark, d * 0.185, -0.064, 0.434, 0.052, 0.088, 0.032, 1);
-    gem(head, light('#fff6dc'), d * 0.185 + 0.01, -0.031, 0.463, 0.015, 0.021, 0.01);
+    gem(head, dark, d * 0.185, -0.064, 0.434, 0.064, 0.106, 0.039, 1);
+    gem(head, light('#fff6dc'), d * 0.185 + 0.01, -0.031, 0.471, 0.019, 0.025, 0.01);
     gem(head, hair, d * 0.198, 0.061, 0.43, 0.099, 0.025, 0.022, 1, 0, 0, d * 0.183);
     gem(head, '#e88466', d * 0.285, -0.14, 0.362, 0.057, 0.023, 0.026);
   }
@@ -620,6 +605,7 @@ export function createWorld(host) {
   if (!context) throw Error('WebGL 2 unavailable');
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   host.append(renderer.domElement);
+  const illustrate = makeIllustrator(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -712,6 +698,7 @@ export function createWorld(host) {
       if (time !== null) {
         if (!landing)
           landing = createLanding({
+            illustrate, fir,
             T,
             group,
             cyl,
@@ -751,7 +738,7 @@ export function createWorld(host) {
       a.position.y = (i * 33.45 + t * 0.082) % 4.2;
       a.scale.setScalar(0.008 + 0.006 * Math.sin(t * 1.81 + i));
     });
-    renderer.render(scene, cam);
+    illustrate(scene, cam);
   }
   requestAnimationFrame(frame);
   return {
