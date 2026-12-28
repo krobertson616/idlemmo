@@ -857,3 +857,19 @@ nav {
   min-width: 26px;
   padding: 6px 0;
 }
+
+#world.exploring #rotate, .world-map[hidden] { display: none; }
+#world.exploring #scene { cursor: default; }
+.world-map {
+  position: absolute;
+  right: 4%;
+  top: calc(4% + 51px);
+  z-index: 3;
+  padding: 8px 14px;
+  border: 1px solid #f9e9bc91;
+  background: #092323de;
+  color: var(--cream);
+  font-size: 13px;
+  border-radius: 20px;
+}
+.world-map:hover { background: #284337; }

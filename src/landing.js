@@ -21,7 +21,7 @@ export function beat(seconds) {
   const phase =
     t < 23 ? 'road' : t < lampTime ? 'lamp' : t < 114 ? 'fight' : t < duration ? 'chest' : 'done';
   const caption = {
-    road: t < 9 ? 'Leaving Wickbank' : t < 18 ? 'Along the river road' : 'The ferry landing',
+    road: t < 9 ? 'Leaving Wickbank' : t < 15 ? 'Crossing the creek' : t < 21 ? 'By the windmill' : 'The ferry landing',
     lamp: 'Lighting the beacon',
     fight:
       hits === 3

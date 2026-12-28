@@ -670,7 +670,7 @@ export function createWorld(host) {
   new ResizeObserver(resize).observe(host);
   resize();
   const rotate = (a) => {
-    if (performanceState) return;
+    if (performanceState || patrol) return;
     yaw += a;
     renderer.shadowMap.needsUpdate = true;
   };
@@ -685,13 +685,29 @@ export function createWorld(host) {
     }
   };
   host.onlostpointercapture = () => (drag = null);
-  let landing, performanceState;
+  let landing, performanceState, patrol, overview = false;
+  const map = document.createElement('button');
+  map.className = 'world-map';
+  map.type = 'button';
+  map.hidden = true;
+  host.parentElement.append(map);
+  function cameraControls() {
+    const exploring = Boolean(performanceState || patrol);
+    map.hidden = !exploring;
+    map.textContent = overview ? 'Follow hero' : 'View map';
+    map.setAttribute('aria-pressed', String(overview));
+    host.parentElement.classList.toggle('exploring', exploring);
+  }
+  map.onclick = () => {
+    overview = !overview;
+    cameraControls();
+  };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function frame(ms) {
     requestAnimationFrame(frame);
     if (!current || document.hidden || ms - prev < 33) return;
-    if (performanceState) {
-      const { seconds, hero } = performanceState;
+    if (performanceState || patrol) {
+      const { seconds, hero } = performanceState || patrol;
       const time = seconds();
       if (time !== null) {
         if (!landing)
@@ -710,7 +726,8 @@ export function createWorld(host) {
             adventurer,
             foe,
           });
-        landing.render(renderer, cam.aspect, hero, time, still);
+        prev = ms;
+        landing.render(renderer, cam.aspect, hero, time, still, overview, !performanceState);
         return;
       }
     }
@@ -742,8 +759,12 @@ export function createWorld(host) {
     watch(value) {
       if (performanceState && !value) renderer.shadowMap.needsUpdate = true;
       performanceState = value;
+      cameraControls();
     },
-    show(h, fight) {
+    show(h, fight, onPatrol = false) {
+      if (patrol && !onPatrol) renderer.shadowMap.needsUpdate = true;
+      patrol = onPatrol ? { hero: h, seconds: () => performance.now() / 1000 } : null;
+      cameraControls();
       const k = [h.kind, h.cloak, h.face, fight?.step, fight?.zone].join();
       if (k === key) return;
       key = k;

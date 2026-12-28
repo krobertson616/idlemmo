@@ -56,3 +56,7 @@ This is an initial playable version. Combat uses simulated stage checks. The vil
 Send a founder to the ferry to see the river walk, lamp, six rat encounters and reward chest. The animation uses the active order's remaining time, including after reloading. The gold action button advances the opening quest to just before the next action. Leaving it alone still completes the quest in two minutes.
 
 After completion, open **Log → Replay • Light the Landing**. The replay uses your founder’s current appearance and offers pause, seek and 1×, 2× or 4× playback. It awards no additional loot. Live jobs continue while you watch. The 3D scene needs WebGL 2. Without it, the quest progress and controls still work.
+
+## Explore Wickbank
+
+Patrolling heroes and Light the Landing share a 3D village. Select **View map** for an isometric overview with a gold diamond above the hero, then **Follow hero** to return. The route passes the well, crosses the creek and bends past a windmill onto the ferry dock. The patrol animation loops for atmosphere. Quest and replay positions come from the quest clock. Character creation still uses a close-up preview.

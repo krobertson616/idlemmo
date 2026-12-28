@@ -185,7 +185,7 @@ function preview(h) {
   const fight = team?.mode === 'Dungeon' ? team : null;
   $('#location').innerHTML =
     icon(MapPin, 17) + ' ' + (fight ? G.places[fight.zone].name : 'Wickbank');
-  if (world) world.show(h, fight);
+  if (world) world.show(h, fight, team?.mode === 'Free' && h.job === 'Patrol');
   else
     $('#scene').innerHTML =
       '<div class="fallback" style="color:' +
