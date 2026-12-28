@@ -1,5 +1,6 @@
 // Wickbank is built from faceted primitives. Bake the scenery to reduce draw calls.
 import * as T from 'three';
+import { createLanding } from './river.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const PI = Math.PI;
 const materials = new Map();
@@ -348,7 +349,7 @@ export const palettes = [
   ['#ffe0bc', '#dbb17d'],
   ['#d39a7e', '#eee2df'],
 ];
-function adventurer(world, { kind, cloak, face }) {
+function adventurer(world, { kind, cloak, face }, rigged = false) {
   const actor = group(world, 0, 0.24),
     body = group(actor);
   const [skin, hair] = palettes[face];
@@ -362,14 +363,23 @@ function adventurer(world, { kind, cloak, face }) {
     plate = kind === 1,
     iron = plate ? metal : leather;
   const head = group(body, 0, 1.735, 0);
+  const legs = [],
+    arms = [];
   for (let d of [-1, 1]) {
     const x = d * 0.185;
-    cyl(actor, '#392937', x, 0.437, 0, 0.138, 0.113, 0.43);
-    cyl(actor, leather, x, 0.249, 0, 0.146, 0.123, 0.31);
-    cyl(actor, brass, x, 0.385, 0, 0.163, 0.164, 0.043);
-    gem(actor, leather, x, 0.119, 0.047, 0.173, 0.142, 0.236);
-    cyl(actor, '#3b2528', x, 0.045, 0.058, 0.178, 0.18, 0.061, 9).scale.z = 1.25;
-    box(actor, brass, x, 0.244, 0.131, 0.075, 0.061, 0.02);
+    const leg = group(actor);
+    legs.push(leg);
+    cyl(leg, '#392937', x, 0.437, 0, 0.138, 0.113, 0.43);
+    cyl(leg, leather, x, 0.249, 0, 0.146, 0.123, 0.31);
+    cyl(leg, brass, x, 0.385, 0, 0.163, 0.164, 0.043);
+    gem(leg, leather, x, 0.119, 0.047, 0.173, 0.142, 0.236);
+    cyl(leg, '#3b2528', x, 0.045, 0.058, 0.178, 0.18, 0.061, 9).scale.z = 1.25;
+    box(leg, brass, x, 0.244, 0.131, 0.075, 0.061, 0.02);
+    if (rigged) {
+      leg.children.forEach((o) => (o.position.y -= 0.58));
+      leg.position.y = 0.58;
+      bake(leg);
+    }
   }
 
   cyl(body, cloak, 0, 0.78, 0.006, 0.275, 0.395, 0.45, 12);
@@ -383,13 +393,15 @@ function adventurer(world, { kind, cloak, face }) {
   rod(body, leather, [-0.265, 0.86, 0.182], [0.267, 1.227, 0.207], 0.059);
   for (const d of [-1, 1]) {
     const x = d * 0.382;
-    rod(body, iron, [x, 1.158, 0], [d * 0.47, 0.83, 0.102], 0.12);
-    gem(body, plate ? metal : cloak, x, 1.113, 0, 0.205, 0.185, 0.223);
-    cyl(body, trim, x, 1.043, 0, 0.201, 0.207, 0.051, 8, 0, 0, d * 0.19);
+    const arm = group(body);
+    arms.push(arm);
+    rod(arm, iron, [x, 1.158, 0], [d * 0.47, 0.83, 0.102], 0.12);
+    gem(arm, plate ? metal : cloak, x, 1.113, 0, 0.205, 0.185, 0.223);
+    cyl(arm, trim, x, 1.043, 0, 0.201, 0.207, 0.051, 8, 0, 0, d * 0.19);
     const hand = d < 0 ? [x * 1.44, 0.988, 0.325] : [x * 1.24, 0.748, 0.194];
-    rod(body, iron, [d * 0.46, 0.86, 0.102], hand, 0.122, 0.114);
-    gem(body, leather, ...hand, 0.135, 0.131, 0.128);
-    cyl(body, brass, d * 0.469, 0.874, 0.123, 0.13, 0.13, 0.047);
+    rod(arm, iron, [d * 0.46, 0.86, 0.102], hand, 0.122, 0.114);
+    gem(arm, leather, ...hand, 0.135, 0.131, 0.128);
+    cyl(arm, brass, d * 0.469, 0.874, 0.123, 0.13, 0.13, 0.047);
   }
   for (let j = 0; j < 2; j++)
     cyl(body, cloak, 0, 1.205 + j * 0.073, 0, 0.385, 0.407, 0.137, 12, 0, 0, j * 0.17 - 0.11);
@@ -499,7 +511,7 @@ function adventurer(world, { kind, cloak, face }) {
     }
   }
   // Class weapon
-  const w = group(body, -0.564, 0.98, 0.341);
+  const w = group(arms[0], -0.564, 0.98, 0.341);
   if (plate) {
     cyl(w, metal, 0, 0.163, 0, 0.029, 0.028, 0.48);
     box(w, brass, 0, 0.31, 0, 0.38, 0.069, 0.085);
@@ -510,7 +522,7 @@ function adventurer(world, { kind, cloak, face }) {
       [cloak, 0.355, 0.323],
       [brass, 0.38, 0.126],
     ])
-      cyl(body, c, 0.476, 0.87, z, r, r, 0.09, 8, PI / 2);
+      cyl(arms[1], c, 0.476, 0.87, z, r, r, 0.09, 8, PI / 2);
   } else if (hood) {
     for (let d of [-1, 1]) {
       rod(w, wood, [0, 0, 0], [-0.103, d * 0.34, 0], 0.039);
@@ -535,8 +547,19 @@ function adventurer(world, { kind, cloak, face }) {
       glow(w, 0, 1.5, 0, 0.74);
     }
   }
-  bake(body);
-  return { actor, body };
+  if (rigged) {
+    for (const [index, arm] of arms.entries()) {
+      const pivot = new T.Vector3(index === 0 ? -0.382 : 0.382, 1.15, 0);
+      arm.position.copy(pivot);
+      arm.children.forEach((o) => o.position.sub(pivot));
+      arm.removeFromParent();
+      bake(arm);
+    }
+    cape.removeFromParent();
+    bake(body);
+    body.add(...arms, cape);
+  } else bake(body);
+  return { actor, body, legs, arms, cape };
 }
 // Enemies face the camera so their silhouettes stay readable on small screens.
 function foe(scene, k, z) {
@@ -647,6 +670,7 @@ export function createWorld(host) {
   new ResizeObserver(resize).observe(host);
   resize();
   const rotate = (a) => {
+    if (performanceState) return;
     yaw += a;
     renderer.shadowMap.needsUpdate = true;
   };
@@ -661,10 +685,35 @@ export function createWorld(host) {
     }
   };
   host.onlostpointercapture = () => (drag = null);
+  let landing, performanceState;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function frame(ms) {
     requestAnimationFrame(frame);
     if (!current || document.hidden || ms - prev < 33) return;
+    if (performanceState) {
+      const { seconds, hero } = performanceState;
+      const time = seconds();
+      if (time !== null) {
+        if (!landing)
+          landing = createLanding({
+            T,
+            group,
+            cyl,
+            box,
+            gem,
+            rod,
+            glow,
+            lantern,
+            bake,
+            light,
+            shape,
+            adventurer,
+            foe,
+          });
+        landing.render(renderer, cam.aspect, hero, time, still);
+        return;
+      }
+    }
     if (still && !renderer.shadowMap.needsUpdate) return;
     prev = ms;
     const t = still ? 0 : ms * 0.001;
@@ -690,6 +739,10 @@ export function createWorld(host) {
   requestAnimationFrame(frame);
   return {
     rotate,
+    watch(value) {
+      if (performanceState && !value) renderer.shadowMap.needsUpdate = true;
+      performanceState = value;
+    },
     show(h, fight) {
       const k = [h.kind, h.cloak, h.face, fight?.step, fight?.zone].join();
       if (k === key) return;

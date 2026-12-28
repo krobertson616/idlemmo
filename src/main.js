@@ -23,6 +23,7 @@ import {
   Check,
   ChevronRight,
   Flame,
+  Film,
   Clock3,
   X,
   Coins,
@@ -40,6 +41,8 @@ import {
 } from 'lucide';
 import { createWorld, palettes } from './scene.js';
 import * as G from './game.js';
+import { landingUI } from './landing-ui.js';
+import { liveSeconds } from './landing.js';
 const $ = (q) => document.querySelector(q);
 const panel = $('#panel'),
   modal = $('dialog');
@@ -169,6 +172,14 @@ try {
   console.warn('3D unavailable', e);
   $('#rotate').hidden = true;
 }
+const river = landingUI({
+  world,
+  game: () => s,
+  speed: () => rate,
+  onChange: render,
+  save,
+  ring: chime,
+});
 function preview(h) {
   const team = draft ? null : current().mode === 'Raiding' ? s.parties[0] : current();
   const fight = team?.mode === 'Dungeon' ? team : null;
@@ -249,6 +260,7 @@ function creator() {
 }
 function render() {
   tools();
+  river.refresh(draft);
   if (draft) {
     creator();
     return;
@@ -283,6 +295,10 @@ function tick() {
 function perform(cmd) {
   const [a, b] = cmd.split(' '),
     n = Number(b);
+  if (a === 'replay') {
+    river.replay();
+    return;
+  }
   if (a === 'turn') {
     world?.rotate(n * 0.61);
     return;
@@ -525,6 +541,12 @@ function quests() {
             'Clear the river rats and light the lamp. The ferry can’t find its way home in the dark.',
           ),
       ) +
+      (liveSeconds(p) !== null
+        ? wrap(
+            label('Light the ferry lamp', c === 1 ? 'Complete' : 'On the way') +
+              label('Clear the river rats', '<span id="rat-progress">0 / 6</span>'),
+          )
+        : '') +
       title('Choose a reward') +
       choices(
         [0, 1].map((i) =>
@@ -537,12 +559,15 @@ function quests() {
       ) +
       (c === 0 && p.mode === 'Free'
         ? action('start', 'Send ' + escape(f.name))
-        : hint('Your hero is on the way. You can close the game.')) +
+        : hint(
+            'Your hero acts automatically. Use the gold scene button to hurry things along, or close the game and come back later.',
+          )) +
       plan
     );
   if (c <= 3)
     return (
       '<h2>The ferryman’s offer</h2>' +
+      btn('replay', icon(Film, 17) + ' Replay river rats', 'link') +
       (p.mode === 'Free'
         ? lesson() + action('start', 'Train & signal the ferry', f.trade < 0)
         : wrap(
@@ -837,6 +862,14 @@ function vault() {
 function log() {
   return (
     '<h2>Guild journal</h2>' +
+    (s.chapter >= 2
+      ? row(
+          'replay',
+          Film,
+          'Replay • Light the Landing',
+          'Watch the river rats quest • No extra rewards',
+        )
+      : '') +
     s.log
       .map((e) => '<div class="event"><small>' + time(e.at) + '</small>' + escape(e.msg) + '</div>')
       .join('')

@@ -50,3 +50,9 @@ The game resolves up to 48 hours away when reopened. Foreground speed controls r
 - `npm test` runs Node's built-in test runner. Coverage includes the introductory combinations, offline equivalence, trading, wipes, repeated loot hunts and the twenty-person raid.
 
 This is an initial playable version. Combat uses simulated stage checks. The village is a diorama, and questing happens through timed orders. Broader crafting trees, individual skill rotations, extra zones and multiplayer are outside this build.
+
+## Watch Light the Landing
+
+Send a founder to the ferry to see the river walk, lamp, six rat encounters and reward chest. The animation uses the active order's remaining time, including after reloading. The gold action button advances the opening quest to just before the next action. Leaving it alone still completes the quest in two minutes.
+
+After completion, open **Log → Replay • Light the Landing**. The replay uses your founder’s current appearance and offers pause, seek and 1×, 2× or 4× playback. It awards no additional loot. Live jobs continue while you watch. The 3D scene needs WebGL 2. Without it, the quest progress and controls still work.

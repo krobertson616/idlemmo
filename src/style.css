@@ -712,3 +712,148 @@ nav {
 .description {
   min-height: 86px;
 }
+
+/* A self-contained, live view of the first dispatch. */
+#world.watching :is(#location, #rotate),
+#river-hud[hidden],
+#river-life[hidden],
+#river-hud:not(.replaying) :is(#river-scrub, #river-close, #river-speed),
+#river-hud.replaying #river-meter {
+  display: none;
+}
+#world.watching #scene {
+  cursor: default;
+}
+#river-hud {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  width: min(420px, 92%);
+  padding: 15px 19px 17px;
+  background: linear-gradient(130deg, #122d2df5, #0b2023f5);
+  border: 1px solid #d5b474a3;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px #07142166;
+}
+.river-top,
+.river-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.river-top {
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: bold;
+  letter-spacing: 0.6px;
+}
+#river-mode {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1.65px;
+}
+.river-controls {
+  margin: 4px 0 10px;
+}
+.river-text {
+  flex: 1;
+}
+#river-caption {
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+#river-action {
+  background: #f4ca7c;
+  color: #182819;
+  padding: 9px 15px;
+  min-width: 82px;
+  border-radius: 7px;
+  font-weight: 700;
+}
+#river-close {
+  font-size: 20px;
+  padding: 4px;
+}
+#river-life {
+  display: flex;
+  gap: 4px;
+  height: 7px;
+  margin: 7px 0 5px;
+  width: 90%;
+}
+#river-life i {
+  background: #ff9679;
+  border-radius: 5px;
+  flex: 1;
+}
+#river-life i.lost {
+  background: #564948;
+}
+#river-meter,
+#river-scrub {
+  display: block;
+  width: 100%;
+  accent-color: var(--gold);
+  margin: 0;
+}
+#river-scrub {
+  cursor: pointer;
+}
+#river-meter {
+  height: 4px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #3c5656;
+}
+#river-meter::-webkit-progress-bar {
+  background: #3c5656;
+}
+#river-meter::-webkit-progress-value {
+  background: var(--gold);
+}
+#world.watching ~ #toast {
+  top: 12%;
+  bottom: auto;
+}
+@media (max-width: 850px), (max-height: 600px) {
+  #river-hud {
+    padding: 7px 12px;
+    bottom: 2.5%;
+    width: min(360px, 95%);
+  }
+  #river-caption {
+    font-size: 15px;
+  }
+  #river-note,
+  #river-count,
+  #river-mode {
+    font-size: 11px;
+  }
+  .river-controls {
+    margin: 0 0 3px;
+  }
+  #river-action {
+    min-width: 62px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  #river-close {
+    font-size: 16px;
+  }
+  #river-scrub {
+    height: 12px;
+  }
+  #world.watching ~ #toast {
+    display: none;
+  }
+}
+
+#river-speed {
+  color: var(--gold);
+  min-width: 26px;
+  padding: 6px 0;
+}

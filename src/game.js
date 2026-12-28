@@ -1,3 +1,4 @@
+import { lampMode, riverMode, lampTime, duration } from './landing.js';
 export const classes = ['Wildheart', 'Warden', 'Lamplighter', 'Tidecaller', 'Ranger', 'Tinker'];
 export const names = [
   'Moss',
@@ -236,7 +237,7 @@ export function launch(s) {
   if (p.mode !== 'Free') return;
   switch (s.chapter) {
     case 0:
-      order(p, 'Light the Landing', 30);
+      order(p, lampMode, lampTime);
       break;
     case 2:
       if (p.members[0].trade >= 0) order(p, 'Learn ' + trades[p.members[0].trade], 300);
@@ -410,7 +411,7 @@ function finish(s, p) {
   switch (s.chapter) {
     case 0:
       gain(s, h, 5);
-      order(p, 'Clear the river rats', 90);
+      order(p, riverMode, duration - lampTime);
       record(s, 'The ferry lamp shines. A horn answers.');
       break;
     case 1:
